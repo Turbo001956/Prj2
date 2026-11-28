@@ -1,0 +1,40 @@
+{
+  "active": "Implement_the_LRU_page_replacement_algorithm_in_C_Report",
+  "documents": [
+    {
+      "id": "Implement_the_LRU_page_replacement_algorithm_in_C_Report",
+      "path": "/home/sahil/Documents/projects/prj2 - Report Editor/workspace/sessions/eabc18a1ce7f4a0d9f4ae3e70baed1c9/uploads/Implement_the_LRU_page_replacement_algorithm_in_C_Report.docx",
+      "rev": 1,
+      "autosave_enabled": true,
+      "outputs": {
+        "language": "C",
+        "algorithm": [
+          "Read number of frames, length of reference string and the reference pages",
+          "Initialize an empty list to store pages in frames and a counter for faults",
+          "For each page in the reference string",
+          "If page is already in frames, move it to the most recent position (update LRU order)",
+          "Else page fault occurs: if frames not full, add page; otherwise remove least recently used page and insert new page",
+          "Update fault counter and continue",
+          "After processing all pages, output total faults and hits"
+        ],
+        "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int framesCount, refLen;\n    if (scanf(\"%d\", &framesCount) != 1) return 0;\n    if (scanf(\"%d\", &refLen) != 1) return 0;\n    int *ref = (int*)malloc(refLen * sizeof(int));\n    for (int i = 0; i < refLen; ++i) {\n        scanf(\"%d\", &ref[i]);\n    }\n    int *frames = (int*)malloc(framesCount * sizeof(int));\n    int *age = (int*)malloc(framesCount * sizeof(int)); // larger value = older\n    for (int i = 0; i < framesCount; ++i) {\n        frames[i] = -1; // empty\n        age[i] = 0;\n    }\n    int faults = 0;\n    int time = 0;\n    for (int i = 0; i < refLen; ++i) {\n        int page = ref[i];\n        int hitIdx = -1;\n        for (int j = 0; j < framesCount; ++j) {\n            if (frames[j] == page) { hitIdx = j; break; }\n        }\n        if (hitIdx != -1) {\n            // hit: update its age to most recent\n            age[hitIdx] = ++time;\n        } else {\n            // fault\n            faults++;\n            // find empty slot first\n            int emptyIdx = -1;\n            for (int j = 0; j < framesCount; ++j) {\n                if (frames[j] == -1) { emptyIdx = j; break; }\n            }\n            if (emptyIdx != -1) {\n                frames[emptyIdx] = page;\n                age[emptyIdx] = ++time;\n            } else {\n                // replace least recently used (smallest age)\n                int lruIdx = 0;\n                for (int j = 1; j < framesCount; ++j) {\n                    if (age[j] < age[lruIdx]) lruIdx = j;\n                }\n                frames[lruIdx] = page;\n                age[lruIdx] = ++time;\n            }\n        }\n    }\n    int hits = refLen - faults;\n    printf(\"Page Faults = %d\\n\", faults);\n    printf(\"Page Hits = %d\\n\", hits);\n    free(ref);\n    free(frames);\n    free(age);\n    return 0;\n}",
+        "stdin": "3\n7\n1 2 3 2 4 1 5\n",
+        "include_flowchart": false,
+        "output": "$ gcc program.c -o program -lm && ./program\n3\n7\n1 2 3 2 4 1 5\nPage Faults = 6\nPage Hits = 1",
+        "output_images": [
+          {
+            "path": "/home/sahil/Documents/projects/prj2 - Report Editor/workspace/sessions/eabc18a1ce7f4a0d9f4ae3e70baed1c9/uploads/Implement_the_LRU_page_replacement_algor_output_1.png",
+            "name": "Program output \u2014 run1"
+          },
+          {
+            "path": "/home/sahil/Documents/projects/prj2 - Report Editor/workspace/sessions/eabc18a1ce7f4a0d9f4ae3e70baed1c9/uploads/Implement_the_LRU_page_replacement_algor_output_2.png",
+            "name": "Program output \u2014 run2"
+          }
+        ],
+        "flowchart_name": "Algorithm flowchart \u2014 Implement the LRU page replacement algorithm in C"
+      },
+      "generated": true
+    }
+  ],
+  "updated": 1795905569.6175528
+}

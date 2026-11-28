@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6ead6" id="themeColorMeta">
+  <meta name="application-name" content="prj2 — Report Editor">
+  <meta name="apple-mobile-web-app-title" content="prj2 — Report Editor">
+  <link rel="icon" type="image/svg+xml" href="/static/assets/prj2-mark.svg">
+  <link rel="apple-touch-icon" href="/static/assets/prj2-mark.svg">
+  <title>prj2 — Micro-Project Report Editor</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img class="brand-logo" src="/static/assets/prj2-mark.svg" alt="prj2">
+      </div>
+      <div class="brand-copy"><strong class="brand-word">prj2</strong><span>Micro-project report editor</span></div>
+    </div>
+
+    <button class="primary new-report-btn" id="newReportBtn" type="button">＋ New Micro-Project Report</button>
+
+    <div class="upload-card" id="dropzone">
+      <input type="file" id="fileInput" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp,.bmp" multiple hidden>
+      <div class="upload-icon">↑</div>
+      <strong>Drop documents here</strong>
+      <span>Or upload extra DOCX/PDF files</span>
+      <button class="secondary" id="chooseBtn" type="button">Choose files</button>
+      <small>DOCX, PDF or images · 50 MB each · 250 MB per upload</small>
+    </div>
+
+    <div class="sidebar-section files-section">
+      <div class="section-head">
+        <div class="section-label">Workspace</div>
+        <span class="count-badge" id="fileCount">0</span>
+      </div>
+      <div class="document-list" id="documentList">
+        <div class="list-empty">No documents loaded yet.</div>
+      </div>
+      <button class="ghost clear-workspace" id="clearBtn" type="button">Clear workspace</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Tools</div>
+      <button class="side-action" data-action="undo"><span>Undo</span><kbd>Ctrl Z</kbd></button>
+      <button class="side-action" data-action="redo"><span>Redo</span><kbd>Ctrl Shift Z</kbd></button>
+      <button class="side-action" data-action="summarize"><span>Summarize</span></button>
+      <button class="side-action" data-action="inspect"><span>Inspect document</span></button>
+      <button class="side-action" data-action="improve"><span>Improve formatting</span></button>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span><span id="statusText">Ready</span>
+    </div>
+  </aside>
+  <div class="resizer sidebar-resizer" id="sidebarResizer" role="separator" aria-label="Resize sidebar" title="Drag to resize sidebar"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title-group">
+        <div class="eyebrow">PRJ2 · MICRO-PROJECT REPORT WORKSPACE</div>
+        <h1 id="workspaceTitle">Your reports</h1>
+        <div class="active-meta" id="activeMeta">No active document</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-action" id="swapPanels" type="button" title="Swap preview and chat" aria-label="Swap preview and chat">⇄</button>
+        <button class="icon-action" id="moveSidebar" type="button" title="Move sidebar to the other side" aria-label="Move sidebar to the other side">⇥</button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">
+          <span class="theme-icon" id="themeIcon">☾</span>
+          <span class="theme-label" id="themeLabel">Dark mode</span>
+        </button>
+        <button class="ghost" id="resetBtn">Reset</button>
+        <button class="secondary" id="pdfBtn">Download PDF</button>
+        <button class="primary" id="doneBtn">Finish &amp; Download</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <section class="document-panel">
+        <div class="preview-toolbar">
+          <div class="preview-title"><span class="live-dot"></span> Live preview</div>
+          <div class="preview-stats" id="previewStats">—</div>
+        </div>
+        <div class="document-preview" id="preview">
+          <div class="document-empty" id="documentEmpty">
+            <div class="empty-icon"><img src="/static/assets/prj2-mark.svg" alt="prj2"></div>
+            <strong>Generate or open a report</strong>
+            <span>Click “New Micro-Project Report” to build a full MSBTE-format report from your topic, syllabus and team details — then refine it here with chat commands.</span>
+          </div>
+          <div class="document-frame-wrap" id="pdfViewer" hidden>
+            <iframe
+              id="documentFrame"
+              class="document-frame"
+              title="Document preview"
+              loading="eager"
+              src="about:blank">
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <div class="resizer panel-resizer" id="panelResizer" role="separator" aria-label="Resize preview and chat" title="Drag to resize preview and chat"></div>
+
+      <aside class="chat-panel">
+        <div class="chat-head">
+          <div>
+            <strong>AI assistant</strong>
+            <span>Step 2 · refine your report</span>
+          </div>
+          <span class="context-badge">ACTIVE DOCUMENT</span>
+        </div>
+
+        <div class="command-strip">
+          <span>Edit commands</span>
+          <code>rewrite paragraph 5: simpler language</code>
+        </div>
+
+        <div class="messages" id="messages">
+          <div class="welcome">
+            <div class="welcome-mark"><img src="/static/assets/prj2-mark.svg" alt="prj2"></div>
+            <h2>Micro-project report, done right</h2>
+            <p><strong>Step 1</strong> — generate a full MSBTE report (Annexure I–IV) from your topic, syllabus and team details, filled into the college’s own template, including code and real program output. <strong>Step 2</strong> — refine any section here with chat commands.</p>
+            <div class="suggestions">
+              <button data-fill="summarize">Summarize this report</button>
+              <button data-fill='rewrite the rationale in simpler language'>Simplify the rationale</button>
+              <button data-fill='improve formatting'>Improve the overall formatting</button>
+              <button data-fill='change "Micro-Project" to "Micro Project"'>Fix wording everywhere</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <textarea id="messageInput" rows="3" placeholder="Describe an edit or enter a command…"></textarea>
+          <div class="composer-foot">
+            <span><kbd>Enter</kbd> send · <kbd>Shift + Enter</kbd> new line</span>
+            <button class="primary send" type="submit">Send</button>
+          </div>
+        </form>
+      </aside>
+    </section>
+  </main>
+</div>
+
+<!-- ================= Report generation wizard ================= -->
+<div class="wizard-overlay" id="wizardOverlay" hidden>
+  <div class="wizard-modal" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+    <div class="wizard-head">
+      <div class="wizard-head-copy">
+        <div class="eyebrow">PRJ2 · NEW REPORT</div>
+        <h2 id="wizardTitle">New Micro-Project Report</h2>
+        <p>Four quick details. prj2 writes the report, runs the code and pastes the result.</p>
+      </div>
+      <div class="wizard-head-side">
+        <span class="wizard-meta" id="draftStatus">Draft saved locally</span>
+        <button class="ghost wizard-close" id="wizardClose" type="button" aria-label="Close wizard">✕</button>
+      </div>
+    </div>
+
+    <div class="wizard-steps-wrap">
+      <div class="wizard-steps" id="wizardSteps">
+        <button type="button" class="wizard-step active" data-step="1" data-goto="1"><b>1</b><span>Topic</span></button>
+        <button type="button" class="wizard-step" data-step="2" data-goto="2"><b>2</b><span>Syllabus</span></button>
+        <button type="button" class="wizard-step" data-step="3" data-goto="3"><b>3</b><span>Team</span></button>
+        <button type="button" class="wizard-step" data-step="4" data-goto="4"><b>4</b><span>Review</span></button>
+      </div>
+      <div class="wizard-progress"><span id="wizardProgressFill"></span></div>
+      <div class="wizard-step-label" id="stepCounter">Step 1 of 4 · Topic &amp; subject</div>
+    </div>
+
+    <form id="wizardForm" class="wizard-body">
+      <!-- Step 1: Topic & subject -->
+      <section class="wizard-panel active" data-panel="1">
+        <div class="panel-intro">
+          <h3>What is the project?</h3>
+          <p>A clear topic helps the AI write accurate aims, methodology and code.</p>
+        </div>
+        <label class="field">
+          <span>Micro-project topic <em class="req">required</em></span>
+          <input type="text" id="wTopic" placeholder="e.g. Implementation of LRU page replacement algorithm in C" required>
+          <small class="field-error" id="topicError" hidden>Please enter the micro-project topic.</small>
+        </label>
+        <div class="quick-fills">
+          <span>Try a subject:</span>
+          <button type="button" data-subject="Operating System">Operating System</button>
+          <button type="button" data-subject="Data Analytics">Data Analytics</button>
+          <button type="button" data-subject="Web Technology">Web Technology</button>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Subject name</span>
+            <input type="text" id="wSubject" placeholder="e.g. Operating System">
+          </label>
+          <label class="field">
+            <span>Subject code</span>
+            <input type="text" id="wSubjectCode" placeholder="e.g. 315319">
+          </label>
+          <label class="field">
+            <span>Department</span>
+            <input type="text" id="wDepartment" value="Computer Engineering (Aided)">
+          </label>
+          <label class="field">
+            <span>Semester</span>
+            <input type="text" id="wSemester" placeholder="e.g. 5" value="5">
+          </label>
+          <label class="field">
+            <span>Academic year</span>
+            <input type="text" id="wYear" placeholder="e.g. 2026-2027">
+          </label>
+          <label class="field">
+            <span>Subject teacher / guide</span>
+            <input type="text" id="wGuide" placeholder="e.g. Ms. Zaib">
+          </label>
+        </div>
+        <label class="field">
+          <span>College name</span>
+          <input type="text" id="wCollege" placeholder="Defaults to your polytechnic name">
+        </label>
+      </section>
+
+      <!-- Step 2: Syllabus & description -->
+      <section class="wizard-panel" data-panel="2">
+        <div class="panel-intro">
+          <h3>Add the syllabus</h3>
+          <p>Upload it to extract real course outcomes. You can skip it and use standard ones.</p>
+        </div>
+        <div class="field">
+          <span>Syllabus copy <em>(DOCX or PDF)</em></span>
+          <div class="syllabus-picker">
+            <input type="file" id="wSyllabus" accept=".docx,.pdf" hidden>
+            <button type="button" class="secondary" id="chooseSyllabus">Choose file</button>
+            <span class="syllabus-name" id="syllabusName">No file selected</span>
+            <button type="button" class="ghost" id="clearSyllabus" hidden>Remove</button>
+          </div>
+          <small>Optional but recommended — Course Outcomes are read from this file.</small>
+        </div>
+        <label class="field">
+          <span>Short project description <em class="req">optional</em></span>
+          <textarea id="wDescription" rows="5" placeholder="Leave this blank and prj2 will draft the Aim from your topic and syllabus."></textarea>
+          <span class="field-foot"><small id="descCount">0 characters · AI writes it if empty</small><button type="button" class="link-btn" id="clearDescription">Let AI write it</button></span>
+        </label>
+      </section>
+
+      <!-- Step 3: Team members -->
+      <section class="wizard-panel" data-panel="3">
+        <div class="panel-intro">
+          <h3>Who is on the team?</h3>
+          <p>Names appear on certificates, the action plan and evaluation sheets.</p>
+        </div>
+        <div class="member-head">
+          <span>Team members <em class="req">at least one name</em></span>
+          <span class="count-badge" id="memberCount">1</span>
+        </div>
+        <div id="memberRows" class="member-rows"></div>
+        <small class="field-error" id="memberError" hidden>Add at least one team member with a name.</small>
+        <button type="button" class="secondary add-member" id="addMemberBtn">＋ Add member</button>
+      </section>
+
+      <!-- Step 4: Review & generate -->
+      <section class="wizard-panel" data-panel="4">
+        <div class="panel-intro">
+          <h3>Ready to build</h3>
+          <p>Check the details below. You can jump back to any step to edit.</p>
+        </div>
+        <div class="review-card" id="reviewCard"></div>
+
+        <div class="generation-progress" id="genProgress" hidden>
+          <div class="gen-progress-head">
+            <strong>Building your report</strong>
+            <span id="genElapsed">0s</span>
+          </div>
+          <div class="gen-bar"><span id="genBarFill"></span></div>
+          <ol class="gen-stages" id="genStages">
+            <li data-stage="extracting_cos"><span class="stage-dot"></span><span class="stage-copy"><strong>Reading the syllabus</strong><small>Extracting Course Outcomes</small></span></li>
+            <li data-stage="drafting_description"><span class="stage-dot"></span><span class="stage-copy"><strong>Drafting the Aim</strong><small>Writing a full project description</small></span></li>
+            <li data-stage="writing_content"><span class="stage-dot"></span><span class="stage-copy"><strong>Writing report sections</strong><small>Rationale, methodology, action plan and more</small></span></li>
+            <li data-stage="generating_code"><span class="stage-dot"></span><span class="stage-copy"><strong>Writing the program</strong><small>Choosing the language for your subject</small></span></li>
+            <li data-stage="running_code"><span class="stage-dot"></span><span class="stage-copy"><strong>Running the program</strong><small>Capturing two real sample outputs</small></span></li>
+            <li data-stage="building_document"><span class="stage-dot"></span><span class="stage-copy"><strong>Filling the MSBTE template</strong><small>Cover, certificates and Annexure I–IV</small></span></li>
+            <li data-stage="loading_document"><span class="stage-dot"></span><span class="stage-copy"><strong>Opening the report</strong><small>Rendering the live preview</small></span></li>
+          </ol>
+          <p class="gen-hint">Usually takes 30–60 seconds. You can keep this window open.</p>
+        </div>
+
+        <div class="output-options">
+          <label class="check-row">
+            <input type="checkbox" id="wAutoCode" checked>
+            <span><strong>Write &amp; run the code</strong><small>Suitable language for the subject, with screenshots of two real sample runs</small></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="wFlowchart" checked>
+            <span><strong>Include algorithm flowchart</strong><small>A simple diagram of the steps, placed in Annexure-III</small></span>
+          </label>
+        </div>
+        <p class="wizard-note">Generation uses AI and usually takes under a minute. Progress appears on this button.</p>
+      </section>
+
+      <div class="wizard-error" id="wizardError" hidden></div>
+
+      <div class="wizard-foot">
+        <button type="button" class="ghost" id="wizardBack" hidden>← Back</button>
+        <div class="wizard-foot-spacer"></div>
+        <button type="button" class="secondary" id="wizardNext">Continue →</button>
+        <button type="submit" class="primary" id="wizardGenerate" hidden>Generate report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
